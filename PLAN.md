@@ -37,9 +37,9 @@
 
 ### Current phase
 
-**Round 4 is shipped through `v1.16.0`** (2026-10-23), plus the `v1.16.1` Kudebi live-cam fix (2026-11-15) and the `v1.16.2` village webcam (2026-12-31). Everything is merged, deployed and verified live; see `docs/HANDOFF.md` for the exact state. Summaries of each Round 4 phase are under "Round 4" at the end of this file.
+**Round 4 is shipped through `v1.16.0`** (2026-10-23), plus the `v1.16.1` Kudebi live-cam fix (2026-11-15) and the village webcam (`v1.16.2` link, `v1.16.3` player, 2026-12-31). Everything is merged, deployed and verified live; see `docs/HANDOFF.md` for the exact state. Summaries of each Round 4 phase are under "Round 4" at the end of this file.
 
-**Next action:** Ofek picks a game preset (`fast`, `faster` or `fastest`, via `#/game?preset=<name>`), then Phase 10.6b locks it in (steps in `docs/OPERATIONS.md`) and tags `v1.16.3`.
+**Next action:** Ofek picks a game preset (`fast`, `faster` or `fastest`, via `#/game?preset=<name>`), then Phase 10.6b locks it in (steps in `docs/OPERATIONS.md`) and tags `v1.16.4`.
 
 ### Open items (waiting for Ofek)
 
@@ -1277,6 +1277,8 @@ Original design:
 - **Location:** Carpe Diem is at 42.4708, 44.4850 (OpenStreetMap; the hotel's own site says 42.4706 and "2,172 metres"), about 1 km north of the Marco Polo. Elevation models give 2,135–2,144 m against 1,998–2,003 m at the Marco Polo. It's in Gudauri village, near the top of the Pirveli lift; the mid-mountain zone is ~560 m higher.
 - **Link, not embed:** the camera is an ipcamlive stream. ipcamlive's terms let viewers watch on its own site or where the camera's owner embedded it. We aren't the owner, so embedding needs the hotel's permission.
 
-## Phase 10.6b — Lock in the difficulty preset → `v1.16.3` (next, waiting for Ofek)
+**Update (`v1.16.3`, same day):** Ofek decided to show the real player now and ask the hotel for permission in parallel. **If the hotel says no, go back to the link** (`docs/OPERATIONS.md` → "Carpe Diem camera: if the hotel says no").
+
+## Phase 10.6b — Lock in the difficulty preset → `v1.16.4` (next, waiting for Ofek)
 
 Ofek plays the three trial links and picks one. Then that profile becomes the only one: delete `presets.ts`, `PRESETS`, the link switch and the HUD label, and the score bound uses that profile alone. Steps in `docs/OPERATIONS.md`.

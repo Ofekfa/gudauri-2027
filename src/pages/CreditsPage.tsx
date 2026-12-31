@@ -82,8 +82,8 @@ export default function CreditsPage() {
             .
           </li>
           <li>
-            Live cams: Vitamin Cafe Gudauri streams on YouTube; Hotel Carpe Diem’s camera, linked on
-            gudauri.info.
+            Live cams: Vitamin Cafe Gudauri streams on YouTube; Hotel Carpe Diem’s camera
+            (ipcamlive), found on gudauri.info.
           </li>
           <li>
             Georgian words checked against{' '}

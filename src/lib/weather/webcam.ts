@@ -1,4 +1,4 @@
-import type { Webcam, WebcamList, YoutubeWebcam } from '../../data/zones';
+import type { IpcamliveWebcam, Webcam, WebcamList, YoutubeWebcam } from '../../data/zones';
 
 /** The chosen camera, or the zone's default (its first) when nothing valid is chosen. */
 export const selectWebcam = (webcams: WebcamList, id: string | null): Webcam =>
@@ -32,6 +32,15 @@ export const webcamWatchUrl = (cam: YoutubeWebcam) =>
 
 export const webcamThumbnailUrl = (cam: YoutubeWebcam) =>
   `https://i.ytimg.com/vi/${encodeURIComponent(cam.id)}/hqdefault.jpg`;
+
+/** ipcamlive camera aliases are short hex strings. */
+export const IPCAMLIVE_ALIAS_PATTERN = /^[0-9a-f]{8,20}$/;
+
+/** ipcamlive's own player, muted; it only loads after a tap. */
+export function ipcamliveEmbedUrl(cam: IpcamliveWebcam): string {
+  const params = new URLSearchParams({ alias: cam.alias, autoplay: '1', mute: '1' });
+  return `https://g2.ipcamlive.com/player/player.php?${params.toString()}`;
+}
 
 /** What the parent sends so the player starts posting its events back. */
 export const PLAYER_LISTEN_MESSAGE = JSON.stringify({

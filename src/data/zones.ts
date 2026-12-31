@@ -28,7 +28,14 @@ export interface LinkWebcam extends WebcamBase {
   note: string;
 }
 
-export type Webcam = YoutubeWebcam | LinkWebcam;
+/** An ipcamlive.com camera in its own player; `url` is the credited page and the fallback link. */
+export interface IpcamliveWebcam extends Omit<LinkWebcam, 'provider'> {
+  provider: 'ipcamlive';
+  /** The camera's public alias in the player URL. */
+  alias: string;
+}
+
+export type Webcam = YoutubeWebcam | IpcamliveWebcam | LinkWebcam;
 
 /** At least one camera; the first is the default. */
 export type WebcamList = readonly [Webcam, ...Webcam[]];
@@ -54,9 +61,10 @@ export const ZONES: Zone[] = [
     elevationM: 2000,
     webcams: [
       {
-        // ipcamlive's terms only allow embedding by the camera's owner, so this is a link.
-        provider: 'link',
+        // Embedding awaits the hotel's permission. If they decline: provider 'link', no alias.
+        provider: 'ipcamlive',
         id: 'carpe-diem',
+        alias: '5df6407e5ca46',
         label: 'Hotel Carpe Diem',
         url: 'https://www.gudauri.info/webcam/',
         siteName: 'gudauri.info',

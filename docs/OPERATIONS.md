@@ -93,7 +93,7 @@ When Ofek picks `fast`, `faster` or `fastest`:
 1. In `src/game/constants.ts` make that profile `DEFAULT_PROFILE` (today `PRESETS.faster`) and delete the `PRESETS` map and `PresetName`.
 2. Delete `src/game/presets.ts` and `presets.test.ts`; remove `presetLabel` from `controller.ts`, `render.ts` and `GamePage.tsx`.
 3. `scores.ts`: `SCORING_PROFILES` becomes `[DEFAULT_PROFILE]`. Tests that loop over `Object.values(PRESETS)` (`balance`, `fairness`, `powerUps`, `scores`) switch to `DEFAULT_PROFILE`.
-4. Re-run `balance.test.ts`, `fairness.test.ts`, the Worker tests; patch-tag (the next patch, `v1.16.3`). The bound only shrinks if the slowest preset is picked; scores already stored stay.
+4. Re-run `balance.test.ts`, `fairness.test.ts`, the Worker tests; patch-tag (the next patch, `v1.16.4`). The bound only shrinks if the slowest preset is picked; scores already stored stay.
 
 ## Replace a webcam stream
 
@@ -107,10 +107,18 @@ Vitamin Cafe's YouTube live streams get a new id when a broadcast restarts; the 
 ## Add a webcam to a zone
 
 1. Check the provider's terms. Embed only if they allow it for sites that don't own the camera; otherwise use a `link` camera.
-2. Add it to the zone's `webcams` in `src/data/zones.ts` (`provider: 'youtube'` or `'link'`, unique `id`). The first camera is the default; the switcher appears by itself from two cameras up.
+2. Add it to the zone's `webcams` in `src/data/zones.ts` (`provider: 'youtube'`, `'ipcamlive'` or `'link'`, unique `id`). The first camera is the default; the switcher appears by itself from two cameras up.
 3. `npm test` checks the data. Credit the source in `CreditsPage.tsx`.
 
-For the Carpe Diem link, check now and then that https://www.gudauri.info/webcam/ still shows it.
+## Carpe Diem camera: if the hotel says no
+
+The village player went live before the hotel answered (Ofek's decision, 2026-12-31). To remove it:
+
+1. In `src/data/zones.ts`, change the `carpe-diem` camera to `provider: 'link'` and delete its `alias`.
+2. In `src/data/zones.test.ts`, change the expected `'ipcamlive'` for `base` to `'link'`.
+3. `fix:` PR, merge, check that `#/weather` → Village shows "Watch live on gudauri.info".
+
+If the hotel says yes, note the date in `docs/HANDOFF.md` and update the comment in `zones.ts`.
 
 ## Local end-to-end (Worker + site)
 

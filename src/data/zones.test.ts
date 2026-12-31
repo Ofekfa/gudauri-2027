@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { YOUTUBE_ID_PATTERN } from '../lib/weather/webcam';
+import { IPCAMLIVE_ALIAS_PATTERN, YOUTUBE_ID_PATTERN } from '../lib/weather/webcam';
 import { ZONES } from './zones';
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -22,7 +22,9 @@ describe('zones', () => {
         case 'youtube':
           expect(cam.id).toMatch(YOUTUBE_ID_PATTERN);
           break;
+        case 'ipcamlive':
         case 'link': {
+          if (cam.provider === 'ipcamlive') expect(cam.alias).toMatch(IPCAMLIVE_ALIAS_PATTERN);
           const url = new URL(cam.url);
           expect(url.protocol).toBe('https:');
           expect(url.hostname.replace(/^www\./, '')).toBe(cam.siteName);
@@ -40,7 +42,7 @@ describe('zones', () => {
 
   it('keeps each zone’s default camera', () => {
     expect(ZONES.map((z) => [z.id, z.webcams[0].provider, z.webcams[0].label])).toEqual([
-      ['base', 'link', 'Hotel Carpe Diem'],
+      ['base', 'ipcamlive', 'Hotel Carpe Diem'],
       ['mid', 'youtube', 'Soliko (Vitamin Cafe)'],
       ['top', 'youtube', 'Kudebi (Vitamin Cafe)'],
     ]);
