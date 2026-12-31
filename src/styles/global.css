@@ -2133,6 +2133,12 @@ main:focus {
 .webcam {
   margin: 0;
 }
+.webcam-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
 .webcam__frame {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -2160,6 +2166,8 @@ main:focus {
   font: inherit;
   font-weight: 700;
   font-size: var(--text-lg);
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 .webcam__play-icon {
@@ -2210,6 +2218,15 @@ main:focus {
   margin-top: var(--space-2);
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
+}
+/* Keeps the icon beside text that wraps. */
+.webcam__caption--long {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.webcam__caption--long svg {
+  flex-shrink: 0;
+  margin-top: 0.2em;
 }
 
 /* ---------- Shared lists (sync) ---------- */

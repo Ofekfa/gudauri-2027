@@ -1,4 +1,8 @@
-import type { Webcam } from '../../data/zones';
+import type { Webcam, WebcamList, YoutubeWebcam } from '../../data/zones';
+
+/** The chosen camera, or the zone's default (its first) when nothing valid is chosen. */
+export const selectWebcam = (webcams: WebcamList, id: string | null): Webcam =>
+  webcams.find((cam) => cam.id === id) ?? webcams[0];
 
 /** YouTube video ids are 11 characters from the URL-safe base-64 alphabet. */
 export const YOUTUBE_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
@@ -12,7 +16,7 @@ export const YOUTUBE_EMBED_ORIGIN = 'https://www.youtube-nocookie.com';
  * the IFrame API enabled so the card can tell when the video is gone or
  * can't be embedded.
  */
-export function webcamEmbedUrl(cam: Webcam, pageOrigin: string): string {
+export function webcamEmbedUrl(cam: YoutubeWebcam, pageOrigin: string): string {
   const params = new URLSearchParams({
     autoplay: '1',
     mute: '1',
@@ -23,10 +27,10 @@ export function webcamEmbedUrl(cam: Webcam, pageOrigin: string): string {
   return `${YOUTUBE_EMBED_ORIGIN}/embed/${encodeURIComponent(cam.id)}?${params.toString()}`;
 }
 
-export const webcamWatchUrl = (cam: Webcam) =>
+export const webcamWatchUrl = (cam: YoutubeWebcam) =>
   `https://www.youtube.com/watch?v=${encodeURIComponent(cam.id)}`;
 
-export const webcamThumbnailUrl = (cam: Webcam) =>
+export const webcamThumbnailUrl = (cam: YoutubeWebcam) =>
   `https://i.ytimg.com/vi/${encodeURIComponent(cam.id)}/hqdefault.jpg`;
 
 /** What the parent sends so the player starts posting its events back. */
