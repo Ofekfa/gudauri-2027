@@ -93,7 +93,7 @@ When Ofek picks `fast`, `faster` or `fastest`:
 1. In `src/game/constants.ts` make that profile `DEFAULT_PROFILE` (today `PRESETS.faster`) and delete the `PRESETS` map and `PresetName`.
 2. Delete `src/game/presets.ts` and `presets.test.ts`; remove `presetLabel` from `controller.ts`, `render.ts` and `GamePage.tsx`.
 3. `scores.ts`: `SCORING_PROFILES` becomes `[DEFAULT_PROFILE]`. Tests that loop over `Object.values(PRESETS)` (`balance`, `fairness`, `powerUps`, `scores`) switch to `DEFAULT_PROFILE`.
-4. Re-run `balance.test.ts`, `fairness.test.ts`, the Worker tests; patch-tag (the next patch, `v1.16.2`). The bound only shrinks if the slowest preset is picked; scores already stored stay.
+4. Re-run `balance.test.ts`, `fairness.test.ts`, the Worker tests; patch-tag (the next patch, `v1.16.3`). The bound only shrinks if the slowest preset is picked; scores already stored stay.
 
 ## Replace a webcam stream
 
@@ -103,6 +103,14 @@ Vitamin Cafe's YouTube live streams get a new id when a broadcast restarts; the 
 2. Find the new id on https://www.youtube.com/@Cafe_Vitamin_Gudauri/streams (the title names the camera: Soliko or Kudebi). Confirm it with oEmbed (200, matching title).
 3. Update `id` and `checkedOn` in `src/data/zones.ts`; `npm test` (the data test checks the id's shape).
 4. `fix:` PR, merge, then open `#/weather` → the zone → Play live cam.
+
+## Add a webcam to a zone
+
+1. Check the provider's terms. Embed only if they allow it for sites that don't own the camera; otherwise use a `link` camera.
+2. Add it to the zone's `webcams` in `src/data/zones.ts` (`provider: 'youtube'` or `'link'`, unique `id`). The first camera is the default; the switcher appears by itself from two cameras up.
+3. `npm test` checks the data. Credit the source in `CreditsPage.tsx`.
+
+For the Carpe Diem link, check now and then that https://www.gudauri.info/webcam/ still shows it.
 
 ## Local end-to-end (Worker + site)
 
