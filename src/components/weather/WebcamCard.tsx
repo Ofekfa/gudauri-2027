@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Webcam } from '../../data/zones';
+import type { LinkWebcam, Webcam, YoutubeWebcam } from '../../data/zones';
 import {
   PLAYER_LISTEN_MESSAGE,
   YOUTUBE_EMBED_ORIGIN,
@@ -29,7 +29,7 @@ type CamState = 'idle' | 'playing' | 'failed';
  * the tab hides. If the player reports an error (stream ended, embedding
  * disabled), the card falls back to a thumbnail and a link.
  */
-export function WebcamCard({ cam, zoneName }: { cam: Webcam; zoneName: string }) {
+function YoutubeCam({ cam, zoneName }: { cam: YoutubeWebcam; zoneName: string }) {
   const [state, setState] = useState<CamState>('idle');
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -127,5 +127,36 @@ export function WebcamCard({ cam, zoneName }: { cam: Webcam; zoneName: string })
         </a>
       </figcaption>
     </figure>
+  );
+}
+
+/** A camera we may not embed: the same 16:9 card, opening the site that shows it. */
+function LinkCam({ cam, zoneName }: { cam: LinkWebcam; zoneName: string }) {
+  return (
+    <figure class="webcam">
+      <div class="webcam__frame">
+        <a class="webcam__play" href={cam.url} target="_blank" rel="noopener noreferrer">
+          <span class="webcam__play-icon" aria-hidden="true">
+            ↗
+          </span>
+          Watch live on {cam.siteName}
+          <span class="webcam__play-sub">{cam.label}</span>
+        </a>
+      </div>
+      <figcaption class="webcam__caption webcam__caption--long">
+        <Icon name="video" size={16} />
+        <span>
+          {zoneName} live cam · {cam.label}, via {cam.siteName}. {cam.note}.
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function WebcamCard({ cam, zoneName }: { cam: Webcam; zoneName: string }) {
+  return cam.provider === 'youtube' ? (
+    <YoutubeCam cam={cam} zoneName={zoneName} />
+  ) : (
+    <LinkCam cam={cam} zoneName={zoneName} />
   );
 }

@@ -4,14 +4,34 @@
  */
 export type ZoneId = 'base' | 'mid' | 'top';
 
-export interface Webcam {
+interface WebcamBase {
+  /** Unique across all zones. */
+  id: string;
+  label: string;
+  /** Last time we confirmed the camera works the way it's shown here. */
+  checkedOn: string;
+}
+
+export interface YoutubeWebcam extends WebcamBase {
   provider: 'youtube';
   /** YouTube video/stream id. Live streams get new ids after restarts, so re-check now and then. */
   id: string;
-  label: string;
-  /** Last time we confirmed it exists and allows embedding. */
-  checkedOn: string;
 }
+
+/** A camera we may not embed: the card links to a page that shows it. */
+export interface LinkWebcam extends WebcamBase {
+  provider: 'link';
+  url: string;
+  /** The site the link opens, e.g. "gudauri.info". */
+  siteName: string;
+  /** Where the camera is, relative to the zone. */
+  note: string;
+}
+
+export type Webcam = YoutubeWebcam | LinkWebcam;
+
+/** At least one camera; the first is the default. */
+export type WebcamList = readonly [Webcam, ...Webcam[]];
 
 export interface Zone {
   id: ZoneId;
@@ -21,9 +41,7 @@ export interface Zone {
   lat: number;
   lon: number;
   elevationM: number;
-  webcam?: Webcam;
-  /** Shown when there is no webcam for the zone. */
-  webcamNote?: string;
+  webcams: WebcamList;
 }
 
 export const ZONES: Zone[] = [
@@ -34,8 +52,18 @@ export const ZONES: Zone[] = [
     lat: 42.4613,
     lon: 44.4842,
     elevationM: 2000,
-    webcamNote:
-      'There’s no public webcam at the hotel. The nearest live cam is Soliko, on the slopes above.',
+    webcams: [
+      {
+        // ipcamlive's terms only allow embedding by the camera's owner, so this is a link.
+        provider: 'link',
+        id: 'carpe-diem',
+        label: 'Hotel Carpe Diem',
+        url: 'https://www.gudauri.info/webcam/',
+        siteName: 'gudauri.info',
+        note: 'About 1 km up the road from our hotel, 140 m higher',
+        checkedOn: '2026-12-31',
+      },
+    ],
   },
   {
     id: 'mid',
@@ -44,12 +72,14 @@ export const ZONES: Zone[] = [
     lat: 42.4924,
     lon: 44.4943,
     elevationM: 2700,
-    webcam: {
-      provider: 'youtube',
-      id: 'vBVWcSjPAZM',
-      label: 'Soliko (Vitamin Cafe)',
-      checkedOn: '2026-10-22',
-    },
+    webcams: [
+      {
+        provider: 'youtube',
+        id: 'vBVWcSjPAZM',
+        label: 'Soliko (Vitamin Cafe)',
+        checkedOn: '2026-10-22',
+      },
+    ],
   },
   {
     id: 'top',
@@ -58,11 +88,13 @@ export const ZONES: Zone[] = [
     lat: 42.497,
     lon: 44.5075,
     elevationM: 2950,
-    webcam: {
-      provider: 'youtube',
-      id: '7uoyrER_QB4',
-      label: 'Kudebi (Vitamin Cafe)',
-      checkedOn: '2026-11-15',
-    },
+    webcams: [
+      {
+        provider: 'youtube',
+        id: '7uoyrER_QB4',
+        label: 'Kudebi (Vitamin Cafe)',
+        checkedOn: '2026-11-15',
+      },
+    ],
   },
 ];

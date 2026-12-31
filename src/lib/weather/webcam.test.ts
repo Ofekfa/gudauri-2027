@@ -1,20 +1,46 @@
 import { describe, expect, it } from 'vitest';
-import type { Webcam } from '../../data/zones';
+import type { LinkWebcam, YoutubeWebcam } from '../../data/zones';
 import {
   YOUTUBE_EMBED_ORIGIN,
   playerErrorCode,
+  selectWebcam,
   webcamEmbedUrl,
   webcamThumbnailUrl,
   webcamWatchUrl,
 } from './webcam';
 
-const cam: Webcam = {
+const cam: YoutubeWebcam = {
   provider: 'youtube',
   id: '7uoyrER_QB4',
   label: 'Kudebi',
   checkedOn: '2026-11-15',
 };
 const ORIGIN = 'https://ofekfa.github.io';
+
+const linkCam: LinkWebcam = {
+  provider: 'link',
+  id: 'hotel-cam',
+  label: 'Hotel',
+  url: 'https://example.com/webcam/',
+  siteName: 'example.com',
+  note: 'Next to the lift',
+  checkedOn: '2026-12-31',
+};
+
+describe('selectWebcam', () => {
+  it('defaults to the first camera', () => {
+    expect(selectWebcam([cam, linkCam], null)).toBe(cam);
+    expect(selectWebcam([linkCam, cam], null)).toBe(linkCam);
+  });
+
+  it('returns the chosen camera', () => {
+    expect(selectWebcam([cam, linkCam], linkCam.id)).toBe(linkCam);
+  });
+
+  it('falls back to the default for an id from another zone', () => {
+    expect(selectWebcam([cam], linkCam.id)).toBe(cam);
+  });
+});
 
 describe('webcamEmbedUrl', () => {
   const url = new URL(webcamEmbedUrl(cam, ORIGIN));

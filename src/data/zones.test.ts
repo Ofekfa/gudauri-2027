@@ -9,28 +9,40 @@ describe('zones', () => {
     expect(ZONES.map((z) => z.id).sort()).toEqual(['base', 'mid', 'top']);
   });
 
-  it('gives every zone either a webcam or a note explaining why not', () => {
-    for (const zone of ZONES) expect(Boolean(zone.webcam) || Boolean(zone.webcamNote)).toBe(true);
+  it('gives every zone at least one webcam', () => {
+    for (const zone of ZONES) expect(zone.webcams.length).toBeGreaterThan(0);
   });
 
   it('has valid webcam data for every provider', () => {
-    for (const { webcam } of ZONES) {
-      if (!webcam) continue;
-      expect(webcam.provider).toBe('youtube');
-      expect(webcam.id).toMatch(YOUTUBE_ID_PATTERN);
-      expect(webcam.label.trim()).not.toBe('');
-      expect(webcam.checkedOn).toMatch(ISO_DAY);
-      expect(Number.isNaN(Date.parse(webcam.checkedOn))).toBe(false);
+    for (const cam of ZONES.flatMap((z) => z.webcams)) {
+      expect(cam.label.trim()).not.toBe('');
+      expect(cam.checkedOn).toMatch(ISO_DAY);
+      expect(Number.isNaN(Date.parse(cam.checkedOn))).toBe(false);
+      switch (cam.provider) {
+        case 'youtube':
+          expect(cam.id).toMatch(YOUTUBE_ID_PATTERN);
+          break;
+        case 'link': {
+          const url = new URL(cam.url);
+          expect(url.protocol).toBe('https:');
+          expect(url.hostname.replace(/^www\./, '')).toBe(cam.siteName);
+          expect(cam.note.trim()).not.toBe('');
+          break;
+        }
+      }
     }
   });
 
-  it('uses distinct streams for each zone', () => {
-    const ids = ZONES.flatMap((z) => (z.webcam ? [z.webcam.id] : []));
+  it('uses unique webcam ids across all zones', () => {
+    const ids = ZONES.flatMap((z) => z.webcams.map((cam) => cam.id));
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('shows the Kudebi stream at the top', () => {
-    const top = ZONES.find((z) => z.id === 'top');
-    expect(top?.webcam?.label).toMatch(/Kudebi/);
+  it('keeps each zone’s default camera', () => {
+    expect(ZONES.map((z) => [z.id, z.webcams[0].provider, z.webcams[0].label])).toEqual([
+      ['base', 'link', 'Hotel Carpe Diem'],
+      ['mid', 'youtube', 'Soliko (Vitamin Cafe)'],
+      ['top', 'youtube', 'Kudebi (Vitamin Cafe)'],
+    ]);
   });
 });

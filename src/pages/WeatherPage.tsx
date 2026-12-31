@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { PageHeader } from '../components/PageHeader';
 import { MountainZones } from '../components/weather/MountainZones';
-import { WebcamCard } from '../components/weather/WebcamCard';
+import { ZoneWebcams } from '../components/weather/ZoneWebcams';
 import { ZONES, type ZoneId } from '../data/zones';
 import { describeWeather } from '../lib/weather/codes';
 import type { ZoneWeather } from '../lib/weather/types';
@@ -143,11 +143,7 @@ export default function WeatherPage() {
             <h2 id="cams-title" class="section-title">
               Live cam
             </h2>
-            {zone.webcam ? (
-              <WebcamCard key={zone.webcam.id} cam={zone.webcam} zoneName={zone.name} />
-            ) : (
-              <p class="note">{zone.webcamNote}</p>
-            )}
+            <ZoneWebcams key={zone.id} webcams={zone.webcams} zoneName={zone.name} />
           </section>
 
           <p class="rates-meta">
