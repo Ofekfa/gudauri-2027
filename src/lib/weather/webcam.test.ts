@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { LinkWebcam, YoutubeWebcam } from '../../data/zones';
+import type { IpcamliveWebcam, LinkWebcam, YoutubeWebcam } from '../../data/zones';
 import {
   YOUTUBE_EMBED_ORIGIN,
+  ipcamliveEmbedUrl,
   playerErrorCode,
   selectWebcam,
   webcamEmbedUrl,
@@ -59,6 +60,21 @@ describe('webcamEmbedUrl', () => {
   it('enables the IFrame API for our origin so errors can be detected', () => {
     expect(url.searchParams.get('enablejsapi')).toBe('1');
     expect(url.searchParams.get('origin')).toBe(ORIGIN);
+  });
+});
+
+describe('ipcamliveEmbedUrl', () => {
+  const ipCam: IpcamliveWebcam = { ...linkCam, provider: 'ipcamlive', alias: '5df6407e5ca46' };
+  const url = new URL(ipcamliveEmbedUrl(ipCam));
+
+  it('uses the official player for the camera alias', () => {
+    expect(url.origin + url.pathname).toBe('https://g2.ipcamlive.com/player/player.php');
+    expect(url.searchParams.get('alias')).toBe('5df6407e5ca46');
+  });
+
+  it('is always muted', () => {
+    expect(url.searchParams.get('mute')).toBe('1');
+    expect(url.searchParams.get('autoplay')).toBe('1');
   });
 });
 

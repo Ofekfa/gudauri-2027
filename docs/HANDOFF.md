@@ -4,12 +4,12 @@ Read this first in a new session, then `PLAN.md` (phases, decisions, ideas) and 
 
 ## Current state
 
-- **Last tag:** `v1.16.2` (Hotel Carpe Diem webcam for the village, several cams per zone; #113), at `f9fd9ca`. `main` is at the `docs/v1.16.2` PR that updated this file, right after it.
-- **Live site:** https://ofekfa.github.io/gudauri-2027/ — Pages deploys every push to `main`. Last checked 2026-12-31 in headless Chrome (desktop and 375 px): the village link card, and Soliko and Kudebi playing muted.
-- **Worker:** https://gudauri-2027-assistant.gudauri-2027-assistant.workers.dev — last deployed 2026-12-31 by CI from `f9fd9ca` (#113, because `src/data/zones.ts` changed; the Worker doesn't use the webcam field). It matches `main`. `SCORE_EPOCH` is `"2"`.
+- **Last tag:** `v1.16.3` (Hotel Carpe Diem camera as a real player; #115). `main` is at that commit, which also updated this file.
+- **Live site:** https://ofekfa.github.io/gudauri-2027/ — Pages deploys every push to `main`. The three webcams (Carpe Diem, Soliko, Kudebi) were checked playing muted in headless Chrome on 2026-12-31 (desktop and 375 px).
+- **Worker:** https://gudauri-2027-assistant.gudauri-2027-assistant.workers.dev — redeployed by CI on 2026-12-31 with #115 (because `src/data/zones.ts` changed; the Worker doesn't use the webcam field). It matches `main`. `SCORE_EPOCH` is `"2"`.
 - **Branches and PRs:** only `main` on the remote; no open PRs; no work-in-progress branches; nothing stashed.
 - **Live data in use:** since 2026-10-23 the crew has posted real game runs (epoch 2) and Ofek has 2 album photos (McDonald's). Treat both as personal data: never delete or reset them without Ofek's explicit "yes".
-- **Tests:** 491 site + 103 Worker, all passing.
+- **Tests:** 493 site + 103 Worker, all passing.
 
 ## In progress
 
@@ -30,14 +30,14 @@ Nothing is half-built. One temporary item waits for Ofek:
 4. Day-1 calendar times: still deferred ("let's deal with the time later")?
 5. What's next, if anything, from the unscheduled ideas in `PLAN.md` (expenses / settle-up, ski-day briefing, offline safety card, trip awards)?
 6. Should the stale "Lists are saved on this device only" text in Backup be fixed (bug 1 below)? It's a one-line fix, offered but not done.
-7. Ask Hotel Carpe Diem (reception@carpediem.ge) for permission to embed their camera? Until then it stays a link.
+7. **Hotel Carpe Diem's permission to embed their camera** (reception@carpediem.ge): the player is live while we wait. Did the email go out, and what did they answer? If no: `docs/OPERATIONS.md` → "Carpe Diem camera: if the hotel says no".
 
 ### Real-phone checklist (owed by Ofek; not testable here)
 
 - **Album:** camera and gallery multi-select on iOS Safari and Android Chrome; HEIC photos arrive as JPEG; airplane mode → "Waiting for connection", then uploads; swipe a moment card; add a "Breakfast" moment; snowflakes look right.
 - **Scores:** a record on phone A appears on phone B; an offline run syncs when back online; a phone that had pre-reset records shows them gone.
 - **Game:** each power-up (❤️ 🧲 🛡️ ⏳ 2×) works and shows its timer; the shield saves a crash ("🛡️ Saved!"); slow-mo slows the slope but not steering; 2× doubles khachapuri points; touch steering feels right.
-- **Webcams:** `#/weather` → Village → "Watch live on gudauri.info" opens the page and the Carpe Diem camera plays; Kudebi plays on a phone.
+- **Webcams:** `#/weather` → Village → Play live cam shows the Carpe Diem camera; Kudebi plays on a phone.
 - **Older items:** iPhone music playback; Georgian script rendering.
 
 ## Known bugs and risks
@@ -75,7 +75,7 @@ Nothing is half-built. One temporary item waits for Ofek:
 - **Album tokens** expire at the later of 2027-03-15 23:59 UTC and issue + 30 days, and renew silently with < 14 days left. Nothing to do before the trip; after 2027-03-15 a phone that hasn't opened the site for 30 days re-joins silently with its stored code.
 - **Free-tier limits** (as understood in 2026-10; recheck on Cloudflare's pricing pages): Workers 100k requests/day; Workers AI ~10k neurons/day; KV 100k reads and 1,000 writes/day, 1 GB; Durable Objects SQLite on the Free plan (request, duration and storage quotas; 2 MB per row is why images are sharded per moment). Also GitHub Pages (1 GB site, soft 100 GB/month) and Open-Meteo's non-commercial limit (10k calls/day; we use ~50).
 - **External APIs:** NBG rates JSON (`fetch:rates` in every Pages deploy, plus the Worker), open.er-api.com fallback, Open-Meteo, the Google Calendar iCal feed, Overpass (only `fetch:pistes`).
-- **Webcams:** the Vitamin Cafe YouTube live streams (Soliko `vBVWcSjPAZM`, Kudebi `7uoyrER_QB4` since 2026-11-15, in `src/data/zones.ts`) get a new id when a stream restarts (Kudebi's old `aCHJ-r15RLM` died that way). A dead id now shows a fallback card (thumbnail + "Watch on YouTube") instead of an empty player. The village cam is a link to https://www.gudauri.info/webcam/ (check it still shows Carpe Diem). Check both YouTube ids closer to the trip: `curl "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>"` (404 = gone), then find the new id on the channel `@Cafe_Vitamin_Gudauri` → Live. Procedure in `docs/OPERATIONS.md` → "Replace a webcam stream".
+- **Webcams:** the Vitamin Cafe YouTube live streams (Soliko `vBVWcSjPAZM`, Kudebi `7uoyrER_QB4` since 2026-11-15, in `src/data/zones.ts`) get a new id when a stream restarts (Kudebi's old `aCHJ-r15RLM` died that way). A dead id now shows a fallback card (thumbnail + "Watch on YouTube") instead of an empty player. The village cam is ipcamlive alias `5df6407e5ca46` (check that it still plays). Check both YouTube ids closer to the trip: `curl "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>"` (404 = gone), then find the new id on the channel `@Cafe_Vitamin_Gudauri` → Live. Procedure in `docs/OPERATIONS.md` → "Replace a webcam stream".
 - **Music:** Commons/archive.org MP3 URLs and the six YouTube embeds can disappear; run `npm run analyze:tracks` and open `#/music`.
 - **Tooling:** Node 22 (`engines`), Wrangler 4.151 with `compatibility_date` 2026-10-01, ESLint pinned to 9 (jsx-a11y). Check `npm outdated` before upgrading anything; there's no Dependabot.
 - **Trip-time features** only show during the trip (2027-02-24 → 02-28, Tbilisi): Quick add, Today's plan, dinner suggestions. Test them by injecting `now` in unit tests, not by waiting.
@@ -90,7 +90,8 @@ Nothing is half-built. One temporary item waits for Ofek:
 - `v1.16.0`: shield, slow-mo and double points.
 - `v1.16.1` (2026-11-15): new Kudebi stream id and the "can't play" fallback.
 - `v1.16.2` (2026-12-31): Carpe Diem village webcam (link card), webcam lists and the switcher.
+- `v1.16.3` (2026-12-31): that camera as a real ipcamlive player, pending the hotel's permission.
 
 ## Next action
 
-Ask Ofek which game preset to keep (`fast`, `faster` or `fastest`), then do Phase 10.6b (`docs/OPERATIONS.md` → "Lock in the game difficulty preset") and tag `v1.16.3`; meanwhile collect Ofek's real-phone checklist results.
+Ask Ofek which game preset to keep (`fast`, `faster` or `fastest`), then do Phase 10.6b (`docs/OPERATIONS.md` → "Lock in the game difficulty preset") and tag `v1.16.4`; meanwhile collect Ofek's real-phone checklist results.
